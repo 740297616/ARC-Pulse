@@ -5,7 +5,7 @@
 
 <p align="center">
   <strong>Track Every World Event.</strong><br>
-  自托管的 ARC Raiders 地图条件追踪器。查看当前活动还剩多久，下一场在哪张地图开始。
+  自托管的 ARC Raiders 地图事件追踪器。查看当前事件还剩多久，下一场在哪张地图开始。
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
 
 准备好 Git、支持 Linux 容器的 Docker 和 Docker Compose v2.20+。首次构建需要联网，无需在宿主机安装 Node.js、Python 或 PostgreSQL。
 
-默认每 10 分钟向 [MetaForge](https://metaforge.app/) 查询一次各区排期。若需关闭外部采集，请在启动前参照 [`.env.example`](.env.example) 在根目录的 `.env` 中设置 `PULSE_SOURCE=off`。此时各区查询也会停用，已有数据会保留。
+默认每 10 分钟向 [MetaForge](https://metaforge.app/) 查询一次各区的事件排期。若需关闭外部采集，请在启动前参照 [`.env.example`](.env.example) 在根目录的 `.env` 中设置 `PULSE_SOURCE=off`。此时各区查询也会停用，已有数据会保留。
 
 ```sh
 git clone https://github.com/740297616/ARC-Pulse.git
