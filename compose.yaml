@@ -1,0 +1,87 @@
+name: arc-pulse
+x-backend: &backend
+  image: arc-pulse-backend:local
+  build: ./backend
+  init: true
+  security_opt: ["no-new-privileges:true"]
+x-settings: &settings
+  PULSE_SOURCE: ${PULSE_SOURCE:-metaforge}
+  PULSE_REGIONS: ${PULSE_REGIONS:-europe,north-america,south-america,asia,oceania}
+  PULSE_INTERVAL: ${PULSE_INTERVAL:-600}
+  EMBARK_PERMISSION: ${EMBARK_PERMISSION:-}
+services:
+  credentials:
+    image: python:3.12-slim-bookworm
+    command: ["python", "/credentials.py"]
+    network_mode: none
+    volumes:
+      - ./deploy/credentials.py:/credentials.py:ro
+      - owner:/secrets/owner
+      - reader:/secrets/reader
+      - writer:/secrets/writer
+  db:
+    image: postgres:16.10-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pulse_owner
+      POSTGRES_DB: pulse
+      POSTGRES_PASSWORD_FILE: /run/pulse/pulse_owner
+    depends_on:
+      credentials: {condition: service_completed_successfully}
+    volumes:
+      - owner:/run/pulse:ro
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "pulse_owner", "-d", "pulse"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  migrate:
+    <<: *backend
+    command: ["sh", "-ec", "alembic upgrade head && python -m pulse.roles"]
+    environment: {DB_USER: pulse_owner}
+    volumes:
+      - owner:/run/pulse:ro
+      - reader:/roles/pulse_reader:ro
+      - writer:/roles/pulse_writer:ro
+    depends_on:
+      db: {condition: service_healthy}
+  api:
+    <<: *backend
+    restart: unless-stopped
+    environment:
+      <<: *settings
+      DB_USER: pulse_reader
+    volumes: ["reader:/run/pulse:ro"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen;urlopen('http://127.0.0.1:8000/health/ready',timeout=4)"]
+      interval: 15s
+      timeout: 6s
+      retries: 5
+      start_period: 10s
+  collector:
+    <<: *backend
+    command: ["python", "-m", "pulse.collector"]
+    restart: unless-stopped
+    environment:
+      <<: *settings
+      DB_USER: pulse_writer
+      RAW_RETENTION_HOURS: ${RAW_RETENTION_HOURS:-0}
+    volumes: ["writer:/run/pulse:ro"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports: ["${PULSE_BIND:-127.0.0.1}:${PULSE_PORT:-8188}:80"]
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  data:
+  owner:
+  reader:
+  writer:
