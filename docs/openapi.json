@@ -1083,7 +1083,8 @@
           "first_observed_at",
           "source",
           "items",
-          "total"
+          "total",
+          "daily"
         ],
         "properties": {
           "coverage_ratio": {
@@ -1120,6 +1121,12 @@
           "total": {
             "type": "integer",
             "minimum": 0
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Day"
+            }
           }
         }
       },
@@ -1150,6 +1157,38 @@
           },
           "meta": {
             "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "Day": {
+        "type": "object",
+        "required": [
+          "date",
+          "count",
+          "coverage_ratio"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "UTC calendar day clipped to the query."
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Observed starts. Null for a gap with no observations."
+          },
+          "coverage_ratio": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
           }
         }
       }

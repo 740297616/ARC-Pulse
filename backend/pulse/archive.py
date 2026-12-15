@@ -64,3 +64,31 @@ def metrics(
         if idx < 0 or spans[idx][1] <= rev.starts_at:
             comparable = False
     return counts, seconds / 3600 if comparable else None
+
+
+def daily(
+    revisions: list[Revision], page: Page, spans: Segments
+) -> list[dict[str, str | int | float | None]]:
+    """Intersect every UTC day with the requested range and its observed spans."""
+    counts = Counter(
+        r.starts_at.date()
+        for r in revisions
+        if r.state == "scheduled" and page.start <= r.starts_at < page.end
+    )
+    result: list[dict[str, str | int | float | None]] = []
+    start = page.start
+    while start < page.end:
+        end = min(page.end, start.replace(hour=0, minute=0, second=0, microsecond=0) + DAY)
+        seconds = sum(
+            (min(b, end) - max(a, start)).total_seconds() for a, b in spans if a < end and b > start
+        )
+        day = start.date()
+        result.append(
+            {
+                "date": day.isoformat(),
+                "count": counts[day] if seconds or counts[day] else None,
+                "coverage_ratio": min(1.0, seconds / (end - start).total_seconds()),
+            }
+        )
+        start = end
+    return result

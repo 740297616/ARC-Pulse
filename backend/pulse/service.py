@@ -7,7 +7,7 @@ from uuid import UUID
 from sqlalchemy import Select, and_, func, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from pulse.archive import coverage, metrics
+from pulse.archive import coverage, daily, metrics
 from pulse.config import MAJOR, MAPS, MINOR, REGIONS, SOURCES, enabled_regions, source_code
 from pulse.models import Acquisition, Event, Member, Publication, Revision
 from pulse.publisher import latest
@@ -241,10 +241,12 @@ async def archive(db: AsyncSession, params: dict[str, str], now: datetime, kind:
             ],
             "next_cursor": cursor,
         }
-    counts, hours = metrics(list(await db.scalars(query)), page, spans)
+    samples = list(await db.scalars(query))
+    counts, hours = metrics(samples, page, spans)
     return {
         **info,
         "total": sum(counts.values()),
+        "daily": daily(samples, page, spans),
         "items": [
             {"condition": named(c), "count": n, "per_hour": n / hours if hours else None}
             for c, n in sorted(counts.items(), key=lambda v: (-v[1], v[0]))

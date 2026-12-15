@@ -49,6 +49,7 @@ export const archive: HistoryPage = {
 export const statistics: Statistics = {
   source, coverage_ratio: .65, first_observed_at: at(-HOUR), total: 5,
   items: [{ condition: first, count: 5, per_hour: null }],
+  daily: [{ date: '2026-12-14', count: null, coverage_ratio: 0 }, { date: '2026-12-15', count: 5, coverage_ratio: .65 }],
 }
 export function success(data: unknown, server_time = at()) {
   return Response.json({ data, meta: { server_time, request_id: 'test' } })

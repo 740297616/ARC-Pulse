@@ -70,3 +70,15 @@ def test_stats_coverage_start_boundary_and_state():
     assert hours == 24 and counts == {"A": 1}
     assert metrics([seen], page, [(page.start + timedelta(seconds=1), page.end)])[1] is None
     assert metrics([seen], page, [(page.start, page.end - timedelta(hours=2))])[1] is None
+
+
+def test_utc_distribution_distinguishes_gaps_from_covered_zeros():
+    from pulse.archive import daily
+
+    start = AT - DAY
+    midnight = AT.replace(hour=0, minute=0)
+    page = Page("", AT, start, AT + DAY, None, 20)
+    rev = Revision(condition="Test", state="scheduled", starts_at=midnight)
+    result = daily([rev], page, [(midnight, AT + DAY)])
+    assert [day["count"] for day in result] == [None, 1, 0]
+    assert [day["coverage_ratio"] for day in result] == [0, 1, 1]

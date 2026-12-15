@@ -142,6 +142,8 @@ export function createClient(calibrate: (iso: string, started: number, catalog: 
         coverage(data) && cursor(data.next_cursor) && data.items.every(item => occurrence(item) && instant(item.observed_at) && source(item.source))),
     statistics: (params: ArchiveQuery, signal: AbortSignal) =>
       read<Statistics>('statistics', { ...params }, signal, data => coverage(data) && Number.isInteger(data.total)
+        && data.daily.every(day => /^\d{4}-\d{2}-\d{2}$/.test(day.date) && day.coverage_ratio >= 0 && day.coverage_ratio <= 1
+          && (day.count === null || Number.isInteger(day.count)))
         && data.items.every(item => named(item.condition) && Number.isInteger(item.count)
           && (item.per_hour === null || Number.isFinite(item.per_hour)))),
   }

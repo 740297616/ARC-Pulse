@@ -249,6 +249,7 @@ export interface components {
             source: components["schemas"]["Source"] | null;
             items: components["schemas"]["Frequency"][];
             total: number;
+            daily: components["schemas"]["Day"][];
         };
         HistoryResponse: {
             data: components["schemas"]["History"];
@@ -257,6 +258,16 @@ export interface components {
         StatisticsResponse: {
             data: components["schemas"]["Statistics"];
             meta: components["schemas"]["Meta"];
+        };
+        Day: {
+            /**
+             * Format: date
+             * @description UTC calendar day clipped to the query.
+             */
+            date: string;
+            /** @description Observed starts. Null for a gap with no observations. */
+            count: number | null;
+            coverage_ratio: number;
         };
     };
     responses: {

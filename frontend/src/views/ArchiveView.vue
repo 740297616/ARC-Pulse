@@ -8,6 +8,7 @@ import { useResource } from '../composables/resource'
 import { official } from '../composables/preferences'
 import { bounds, dateInput, HOUR } from '../time'
 import EventFilters from '../components/EventFilters.vue'
+import DayDistribution from '../components/DayDistribution.vue'
 import TierMark from '../components/TierMark.vue'
 
 const p = usePulse()
@@ -88,6 +89,7 @@ function evidence(item: Observation) {
         <label>{{ t('Through', '结束日期（含）') }}<input v-model="through" type="date" :max="today" /></label>
         <button class="pill" :disabled="waiting" @click="preset(1)">{{ t('Today', '今天') }}</button>
         <button class="pill" :disabled="waiting" @click="preset(7)">{{ t('7 days', '近 7 天') }}</button>
+        <button class="pill" :disabled="waiting" @click="preset(30)">{{ t('30 days', '近 30 天') }}</button>
         <button class="icon-btn" :disabled="pending || waiting" :aria-label="t('Refresh', '刷新')" @click="refresh"><RefreshCw /></button>
       </div>
       <EventFilters />
@@ -136,6 +138,7 @@ function evidence(item: Observation) {
             </tbody>
           </table>
         </template>
+        <DayDistribution v-if="stats" :daily="stats.daily" />
       </template>
     </template>
   </div>

@@ -72,10 +72,9 @@ def arguments(kind: str, params: QueryParams) -> dict[str, str]:
         raise invalid("map")
     if "tier" in params and params["tier"] not in ("major", "minor", "unknown"):
         raise invalid("tier")
-    if (
-        "condition" in params
-        and not re.fullmatch("[a-z0-9]+(-[a-z0-9]+)*", params["condition"][:81])
-        or len(params.get("condition", "")) > 80
+    if "condition" in params and (
+        len(params["condition"]) > 80
+        or not re.fullmatch("[a-z0-9]+(-[a-z0-9]+)*", params["condition"])
     ):
         raise invalid("condition")
     if "cursor" in params and not 1 <= len(params["cursor"]) <= 2048:
