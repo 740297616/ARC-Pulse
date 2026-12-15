@@ -1,0 +1,32 @@
+name: Verify ARC Pulse
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose -f compose.test.yaml up --build --exit-code-from tests
+      - run: docker compose -f compose.test.yaml run --no-deps --rm tests sh -ec 'ruff check . && ruff format --check . && mypy pulse'
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run generate:api && git diff --exit-code -- src/api/generated.d.ts
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: docker build -t pulse-web-ci . && docker run --rm pulse-web-ci caddy validate --config /etc/caddy/Caddyfile
