@@ -160,6 +160,18 @@ describe('map application', () => {
     expect(wrapper.text()).toContain('Not published beyond')
   })
 
+  it('zooms and resets the scene without changing the chosen map or region', async () => {
+    const router = await render('/?region=europe&map=spaceport')
+    await button('Explore illustration').trigger('click')
+    await button('Zoom in').trigger('click')
+    expect(wrapper.get('dialog output').text()).toBe('150%')
+    await button('Reset view').trigger('click')
+    expect(wrapper.get('dialog output').text()).toBe('100%')
+    await button('Close').trigger('click')
+    expect(wrapper.find('dialog').exists()).toBe(false)
+    expect(router.currentRoute.value.query.map).toBe('spaceport')
+  })
+
   it('shows the coverage gap instead of an empty schedule on a partial batch', async () => {
     const data = schedule([])
     data.context.completeness = 'partial'

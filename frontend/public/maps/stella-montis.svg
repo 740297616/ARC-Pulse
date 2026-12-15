@@ -136,6 +136,7 @@
       <stop offset="1" stop-color="#0b1020" stop-opacity="0"/>
     </radialGradient>
   </defs>
+  <rect x="-12" y="-12" width="1624" height="744" fill="#0d183d"/>
   <rect x="0" y="0" width="1600" height="720" fill="url(#dusk)"/>
   <path fill="url(#arc)" d="M0 212Q312 43 583 49Q963 62 1101 0H0ZM201 0Q536 48 770 32Q1088 19 1600 214V0Z"/>
   <path fill="url(#aurora)" d="M0 259C262 126 518 48 799 136S1093 130 1309 31L1350 0H0Z" opacity="0.73"/>

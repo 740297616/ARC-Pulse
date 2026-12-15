@@ -131,6 +131,7 @@
       <stop offset="1" stop-color="#0b1020" stop-opacity="0"/>
     </radialGradient>
   </defs>
+  <rect x="-12" y="-12" width="1624" height="744" fill="#5b658a"/>
   <rect x="0" y="0" width="1600" height="720" fill="url(#dawn)"/>
   <ellipse cx="832" cy="298" rx="525" ry="430" fill="url(#light)"/>
   <path fill="#ffe1ac" d="M193 161q210-7 317 16l264-22-197 37-122 9-202-14zM577 90l82 11 113 4 222-57-177 28-76 6-22 4zM772 163l234-52 174-25-270 66zM833 122l99-18 157-36-162 31zM629 208l189-27 128 1-67 17z" opacity="0.59"/>

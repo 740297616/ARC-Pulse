@@ -6,6 +6,7 @@ import { usePulse } from '../composables/pulse'
 import { nowNext } from '../schedule'
 import PanelDialog from '../components/PanelDialog.vue'
 import MapBrief from '../components/MapBrief.vue'
+import SceneViewer from '../components/SceneViewer.vue'
 import MapIndex from '../components/MapIndex.vue'
 import TimelineBoard from '../components/TimelineBoard.vue'
 import SourceStrip from '../components/SourceStrip.vue'
@@ -36,6 +37,7 @@ const description = computed(() => {
     </div>
     <div class="shell stage-layout">
       <MapIndex class="desktop-index" />
+      <SceneViewer v-if="p.selected && !p.invalidMap && !failed" :key="p.selected.code" :map="p.selected" />
       <button class="mobile-index" aria-haspopup="dialog" @click="picker = true"><List />{{ t('All maps', '全部地图') }}<ChevronDown /></button>
       <div class="map-title">
         <div class="eyebrow kicker">{{ p.region?.name ?? t('Server region', '服务器地区') }} &nbsp;/&nbsp; {{ p.fmt.date(p.now) }}<span class="mobile-clock">{{ p.fmt.time(p.now) }} {{ p.fmt.offset(p.now) }}</span></div>

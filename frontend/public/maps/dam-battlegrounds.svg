@@ -114,6 +114,7 @@
       <stop offset="1" stop-color="#0b1020" stop-opacity="0"/>
     </radialGradient>
   </defs>
+  <rect x="-12" y="-12" width="1624" height="744" fill="#254553"/>
   <rect x="0" y="0" width="1600" height="720" fill="url(#sky)"/>
   <ellipse cx="788" cy="253" rx="459" ry="311" fill="url(#glow)"/>
   <path fill="#223949" d="M0 0h1600v115q-136 58-320 58-65-47-179-42-90-48-159-39l-52 20q-93-14-132-1-62 41-125 38-79 38-166 29l-68-5q-20 50-171 33T0 178Z" opacity="0.55"/>
