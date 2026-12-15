@@ -204,3 +204,18 @@ async def test_publisher_lock(conn):
     ) as http:
         assert not await cycle(db, http, 0)
     await db.dispose()
+
+
+async def test_collector_health_is_local_and_requires_all_enabled_regions(conn, monkeypatch):
+    from pulse import collector
+
+    monkeypatch.setenv("PULSE_REGIONS", "europe,asia")
+    monkeypatch.setattr(collector, "now_utc", lambda: AT)
+    await save(conn)
+    assert not await collector.healthy(conn)
+    await save(conn, sample("east-asia"), "asia")
+    assert await collector.healthy(conn)
+    monkeypatch.setattr(collector, "now_utc", lambda: AT + timedelta(minutes=30))
+    assert not await collector.healthy(conn)
+    monkeypatch.setenv("PULSE_SOURCE", "off")
+    assert await collector.healthy(conn)

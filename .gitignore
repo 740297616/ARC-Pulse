@@ -42,3 +42,6 @@ playwright-report/
 .DS_Store
 .idea/
 .vscode/
+*.dump
+*.backup
+**/.npm-cache/

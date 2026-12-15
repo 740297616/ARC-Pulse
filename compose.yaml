@@ -1,7 +1,6 @@
 name: arc-pulse
 x-backend: &backend
   image: arc-pulse-backend:local
-  build: ./backend
   init: true
   security_opt: ["no-new-privileges:true"]
 x-settings: &settings
@@ -38,6 +37,7 @@ services:
       retries: 20
   migrate:
     <<: *backend
+    build: ./backend
     command: ["sh", "-ec", "alembic upgrade head && python -m pulse.roles"]
     environment: {DB_USER: pulse_owner}
     volumes:
@@ -48,6 +48,7 @@ services:
       db: {condition: service_healthy}
   api:
     <<: *backend
+    pull_policy: never
     restart: unless-stopped
     environment:
       <<: *settings
@@ -64,12 +65,19 @@ services:
   collector:
     <<: *backend
     command: ["python", "-m", "pulse.collector"]
+    pull_policy: never
     restart: unless-stopped
     environment:
       <<: *settings
       DB_USER: pulse_writer
       RAW_RETENTION_HOURS: ${RAW_RETENTION_HOURS:-0}
     volumes: ["writer:/run/pulse:ro"]
+    healthcheck:
+      test: ["CMD", "python", "-m", "pulse.collector", "--check"]
+      interval: 60s
+      timeout: 12s
+      retries: 2
+      start_period: 90s
     depends_on:
       migrate: {condition: service_completed_successfully}
   web:
@@ -77,7 +85,15 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     restart: unless-stopped
-    ports: ["${PULSE_BIND:-127.0.0.1}:${PULSE_PORT:-8188}:80"]
+    ports: ["${PULSE_BIND:-127.0.0.1}:${PULSE_PORT:-8188}:8080"]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: [/tmp]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 4s
+      retries: 4
     depends_on:
       api: {condition: service_healthy}
 volumes:

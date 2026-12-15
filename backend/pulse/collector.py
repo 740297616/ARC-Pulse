@@ -47,7 +47,7 @@ async def cycle(db: AsyncEngine, client: httpx.AsyncClient, retention: int) -> b
                 async with AsyncSession(db) as session:
                     previous = await session.scalar(latest(source, region, accepted=False))
                     if previous and previous.checked_at > now_utc() - timedelta(
-                        seconds=interval() - 45
+                        seconds=interval() - 10
                     ):
                         success &= previous.outcome == "accepted"
                         continue
@@ -77,13 +77,26 @@ async def cycle(db: AsyncEngine, client: httpx.AsyncClient, retention: int) -> b
     return success
 
 
-async def main(once: bool) -> int:
+async def healthy(db: AsyncEngine) -> bool:
+    """Probe local evidence only. Never fetch on behalf of a health check."""
+    source = source_code()
+    async with AsyncSession(db) as session:
+        for region in enabled_regions():
+            check = await session.scalar(latest(source, region))
+            if not check or not check.fresh_until or check.fresh_until <= now_utc():
+                return False
+    return True
+
+
+async def main(once: bool, check: bool) -> int:
     retention = int(os.getenv("RAW_RETENTION_HOURS", "0"))
     if not 0 <= retention <= 720:
         raise ValueError("RAW_RETENTION_HOURS must be 0..720")
     enabled_regions()
     db = engine()
     try:
+        if check:
+            return 0 if await healthy(db) else 1
         async with httpx.AsyncClient(
             timeout=httpx.Timeout(12, connect=6), follow_redirects=False
         ) as client:
@@ -97,7 +110,8 @@ async def main(once: bool) -> int:
             scheduler.add_job(
                 cycle,
                 "interval",
-                seconds=interval(),
+                # Poll the local due time after restarts so no full interval is lost.
+                seconds=30,
                 next_run_time=now_utc(),
                 args=[db, client, retention],
                 max_instances=1,
@@ -117,4 +131,7 @@ if __name__ == "__main__":
     logging.getLogger("httpx").setLevel(logging.WARNING)
     parser = argparse.ArgumentParser()
     parser.add_argument("--once", action="store_true")
-    raise SystemExit(asyncio.run(main(parser.parse_args().once)))
+    parser.add_argument("--check", action="store_true")
+    logging.getLogger("apscheduler").setLevel(logging.WARNING)
+    args = parser.parse_args()
+    raise SystemExit(asyncio.run(main(args.once, args.check)))
