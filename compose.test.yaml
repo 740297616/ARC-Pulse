@@ -1,0 +1,26 @@
+# Isolated, ephemeral integration stack. No published ports, shared volumes or upstream network.
+name: arc-pulse-checks
+services:
+  test-db:
+    image: postgres:16.10-bookworm
+    environment:
+      POSTGRES_DB: pulse_test
+      POSTGRES_USER: pulse_test
+      POSTGRES_HOST_AUTH_METHOD: trust
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "pulse_test", "-d", "pulse_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  tests:
+    build: {context: ./backend, target: test}
+    depends_on:
+      test-db: {condition: service_healthy}
+    environment:
+      DATABASE_URL: postgresql+asyncpg://pulse_test@test-db/pulse_test
+      PULSE_SOURCE: metaforge
+    volumes: ["./docs/openapi.json:/app/openapi.json:ro"]
+    command: ["sh", "-ec", "alembic upgrade head && alembic check && pytest -q"]
+networks:
+  default: {internal: true}

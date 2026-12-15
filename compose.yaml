@@ -52,7 +52,7 @@ services:
     environment:
       <<: *settings
       DB_USER: pulse_reader
-    volumes: ["reader:/run/pulse:ro"]
+    volumes: ["reader:/run/pulse:ro", "./docs/openapi.json:/app/openapi.json:ro"]
     depends_on:
       migrate: {condition: service_completed_successfully}
     healthcheck:
