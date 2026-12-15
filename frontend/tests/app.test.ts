@@ -172,6 +172,29 @@ describe('map application', () => {
     expect(router.currentRoute.value.query.map).toBe('spaceport')
   })
 
+  it('compares published intervals across regions without assuming a time offset', async () => {
+    await render('/timeline?region=europe', url => url.searchParams.get('region') === 'north-america'
+      ? success(schedule([occurrence(20, -1_209_000, 2_391_000), occurrence(21, HOUR, HOUR * 2)], 'north-america'))
+      : serve(url))
+    await wrapper.get('[data-test=compare]').setValue('north-america')
+    await flushPromises()
+    expect(wrapper.get('.comparison').text()).toContain('1 identical slots')
+    expect(wrapper.findAll('.differences a')).toHaveLength(4)
+    await filter('tier', 'minor')
+    expect(wrapper.findAll('.differences a')).toHaveLength(2)
+    await wrapper.get('[data-test=compare]').setValue('')
+    expect(wrapper.find('.columns').exists()).toBe(false)
+  })
+  it('withholds regional comparisons when the other publication is partial', async () => {
+    const other = schedule(events, 'north-america')
+    other.context.completeness = 'partial'
+    await render('/timeline?region=europe', url => url.searchParams.get('region') === 'north-america' ? success(other) : serve(url))
+    await wrapper.get('[data-test=compare]').setValue('north-america')
+    await flushPromises()
+    expect(wrapper.get('.comparison').text()).toContain('Comparison requires')
+    expect(wrapper.find('.columns').exists()).toBe(false)
+  })
+
   it('shows the coverage gap instead of an empty schedule on a partial batch', async () => {
     const data = schedule([])
     data.context.completeness = 'partial'

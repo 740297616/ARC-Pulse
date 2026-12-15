@@ -6,6 +6,7 @@ import { HOUR } from '../time'
 import { matches, overlaps, start } from '../schedule'
 import EventFilters from './EventFilters.vue'
 import ShareLink from './ShareLink.vue'
+import RegionComparison from './RegionComparison.vue'
 import EventList from './EventList.vue'
 import TimeLanes from './TimeLanes.vue'
 
@@ -90,6 +91,7 @@ const title = computed(() => {
       <span>{{ p.region?.name }} · {{ p.fmt.stamp(from) }} – {{ p.fmt.relative(to, from) }}</span>
       <span v-if="pinned">{{ t('Following paused', '已暂停跟随') }}</span>
     </div>
+    <RegionComparison v-if="!compact" :from="from" :to="to" />
     <p v-if="!p.fresh" class="note warn" role="status">{{ p.staleNote }}</p>
     <p v-if="!covered" class="note hatch">{{ p.partialNote }}</p>
     <p v-if="noResults" class="note" role="status">

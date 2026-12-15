@@ -11,7 +11,7 @@ ARC Pulse 是一款面向 ARC Raiders 玩家的独立地图条件追踪工具。
 使用带 Compose 的 Docker Desktop 或 Docker Engine。默认从 [MetaForge](https://metaforge.app/) 社区 API 读取五区排期，保存在本机 PostgreSQL。首次启动需要联网下载依赖和镜像。要禁用外部数据采集，请先按[部署与维护](docs/DEPLOYMENT.md)配置 `PULSE_SOURCE=off`。
 
 ```sh
-git clone -b codex/arc-pulse-app https://github.com/740297616/ARC-Pulse.git
+git clone https://github.com/740297616/ARC-Pulse.git
 cd ARC-Pulse
 docker compose up -d --build
 docker compose ps
@@ -24,7 +24,7 @@ docker compose ps
 | 入口 | 功能 |
 | --- | --- |
 | [行动地图](http://127.0.0.1:8188/) | 五个独立地区、七张原创场景，查看同图并发条件、倒计时和下一次变化。可放大、拖动插画和切换目的地 |
-| [排期](http://127.0.0.1:8188/timeline) | 浏览来源覆盖范围内未来最多 24 小时的排期。按地图、条件和等级筛选，在时间线与列表间切换，复制事件链接 |
+| [排期](http://127.0.0.1:8188/timeline) | 浏览来源覆盖范围内未来最多 24 小时的排期。按地图、条件和等级筛选，对照两区差异，切换时间线与列表，复制事件链接 |
 | [历史](http://127.0.0.1:8188/history) | 检索本实例在场次时段内实际读到的排期，查看首次观测时间、来源和修订状态 |
 | [统计](http://127.0.0.1:8188/statistics) | 按条件和 UTC 日统计观测场次。显示采集覆盖率，缺测与零次分开处理 |
 | [来源与限制](http://127.0.0.1:8188/about) | 查看各区最后成功时间和时效说明，交叉核对[官方排期](https://arcraiders.com/map-conditions) |
