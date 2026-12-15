@@ -17,7 +17,7 @@ const picker = ref(false)
 const failed = ref(false)
 watch(() => p.selected?.code, () => { failed.value = false })
 const summary = computed(() => nowNext(p.selectedItems, p.now))
-const title = computed(() => p.invalidMap ? t('Unknown map', '未知地图') : p.selected?.name ?? t('Map conditions', '地图条件'))
+const title = computed(() => p.invalidMap ? t('Unknown map', '未知地图') : p.selectedName)
 const description = computed(() => {
   if (!p.batch) return t('ARC Raiders · Map conditions', 'ARC Raiders · 地图条件排期')
   if (!p.fresh) return p.staleNote
@@ -40,7 +40,7 @@ const description = computed(() => {
       <SceneViewer v-if="p.selected && !p.invalidMap && !failed" :key="p.selected.code" :map="p.selected" />
       <button class="mobile-index" aria-haspopup="dialog" @click="picker = true"><List />{{ t('All maps', '全部地图') }}<ChevronDown /></button>
       <div class="map-title">
-        <div class="eyebrow kicker">{{ p.region?.name ?? t('Server region', '服务器地区') }} &nbsp;/&nbsp; {{ p.fmt.date(p.now) }}<span class="mobile-clock">{{ p.fmt.time(p.now) }} {{ p.fmt.offset(p.now) }}</span></div>
+        <div class="eyebrow kicker">{{ p.regionName }} &nbsp;/&nbsp; {{ p.fmt.date(p.now) }}<span class="mobile-clock">{{ p.fmt.time(p.now) }} {{ p.fmt.offset(p.now) }}</span></div>
         <h1 :key="title" :class="{ long: title.split(' ').some(word => word.length > 10) }">{{ title }}</h1>
         <p role="status">{{ description }}</p>
       </div>
@@ -65,6 +65,7 @@ const description = computed(() => {
 .stage-layout { min-height: clamp(508px, 56vh, 690px); padding-block: clamp(30px, 4.6vh, 48px) clamp(36px, 5vh, 60px); display: grid; align-items: center; grid-template-columns: clamp(245px, 19.6vw, 288px) minmax(0, 1fr) clamp(320px, 23.4vw, 360px); gap: clamp(24px, 3.3vw, 60px); }
 .map-title { container-type: inline-size; align-self: end; padding-block: 124px 7px; text-shadow: 0 2px 16px #0b111fee, 0 1px 5px #0b111fa6; }
 .map-title h1 { font-size: clamp(3.35rem, 4.96vw, 4.6rem); line-height: .99; font-family: Arial, 'Segoe UI', sans-serif; animation: fade .18s ease-out; }
+.map-title h1:lang(zh) { font-family: inherit; line-height: 1.15; letter-spacing: .02em; }
 .map-title h1.long { font-size: clamp(2rem, 11cqw, 4.5rem); }
 .map-title p { margin-top: 13px; font-size: clamp(1rem, 1.32vw, 1.25rem); }
 .mobile-index, .mobile-full, .mobile-clock { display: none; }

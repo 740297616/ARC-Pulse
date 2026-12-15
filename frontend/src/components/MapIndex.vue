@@ -24,7 +24,7 @@ function choose(code: string) {
     <div class="map-key eyebrow"><span>{{ t('Destinations', '地图索引') }}</span><span class="muted">{{ p.fresh ? t('Active', '进行中') : '—' }}</span></div>
     <div class="map-list">
       <button v-for="entry in entries" :key="entry.code" data-roam :data-map="entry.code" :aria-pressed="entry.code === p.selected?.code && !p.invalidMap" @click="choose(entry.code)">
-        <span class="map-name">{{ entry.name }}<small v-if="entry.remaining">{{ t('Next end in', '最近结束倒计时') }} {{ entry.remaining }}</small></span>
+        <span class="map-name">{{ p.label('map', entry) }}<small v-if="entry.remaining">{{ t('Next end in', entry.current.length > 1 ? '距最早结束' : '距结束') }} {{ entry.remaining }}</small></span>
         <span class="map-count" :class="{ none: !entry.current.length }">{{ entry.current.length || '—' }}</span>
       </button>
       <div v-if="!entries.length" class="map-empty muted">{{ p.busy ? t('Loading maps…', '正在载入地图…') : t('Map catalog unavailable', '暂无地图目录') }}</div>

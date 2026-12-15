@@ -42,13 +42,13 @@ const mayRetry = computed(() => {
 <template>
   <PanelDialog side :title="t('Event details', '场次详情')" @close="p.closeEvent">
     <div v-if="item && context" class="details">
-      <p class="eyebrow kicker">{{ p.region?.name }} / {{ item.map.name }}</p>
-      <h2>{{ item.condition.name }}</h2>
+      <p class="eyebrow kicker">{{ p.regionName }} / {{ p.label('map', item.map) }}</p>
+      <h2>{{ p.label('condition', item.condition) }}</h2>
       <div class="type"><TierMark :value="item.tier" />{{ p.tier(item.tier) }} · {{ t('Revision', '版本') }} {{ item.revision }}</div>
       <p class="status" :class="{ attention: item.state !== 'scheduled' || p.detailStatus !== 'fresh' }">{{ status }}</p>
       <div class="endpoints">
-        <div><small>{{ t('Scheduled start', '排定开始') }}</small><time :datetime="item.starts_at">{{ p.fmt.stamp(item.starts_at, true) }}</time></div>
-        <div><small>{{ t('Scheduled end', '排定结束') }}</small><time :datetime="item.ends_at">{{ p.fmt.stamp(item.ends_at, true) }}</time></div>
+        <div><small>{{ t('Scheduled start', '计划开始') }}</small><time :datetime="item.starts_at">{{ p.fmt.stamp(item.starts_at, true) }}</time></div>
+        <div><small>{{ t('Scheduled end', '计划结束') }}</small><time :datetime="item.ends_at">{{ p.fmt.stamp(item.ends_at, true) }}</time></div>
       </div>
       <p v-if="item.revision > 1 || item.previous_interval" role="status" class="note">
         {{ t('Revised schedule', '排期已修订') }}
@@ -57,10 +57,10 @@ const mayRetry = computed(() => {
       <CollectionNotice :context="context" />
       <p v-if="p.detail.error" class="note warn">{{ p.message(p.detail.error.code) }}</p>
       <dl class="facts">
-        <div><dt>{{ t('Source', '来源') }}</dt><dd><a :href="context.source.url" target="_blank" rel="noopener noreferrer" class="text-link">{{ context.source.name }} <ExternalLink /></a> · {{ context.source.kind === 'community' ? t('Community', '社区') : t('Official', '官方') }}</dd></div>
+        <div><dt>{{ t('Source', '来源') }}</dt><dd><a :href="context.source.url" target="_blank" rel="noopener noreferrer" class="text-link">{{ p.label('source', context.source) }} <ExternalLink /></a> · {{ context.source.kind === 'community' ? t('Community', '社区') : t('Official', '官方') }}</dd></div>
         <div><dt>{{ t('Last checked', '最近核验') }}</dt><dd>{{ p.fmt.stamp(context.checked_at, true) }}</dd></div>
         <div v-if="context.source_time"><dt>{{ t('Source time', '来源时间') }}</dt><dd>{{ p.fmt.stamp(context.source_time, true) }}</dd></div>
-        <div><dt>{{ t('Fresh until', '新鲜度截止') }}</dt><dd>{{ p.fmt.stamp(context.fresh_until, true) }}</dd></div>
+        <div><dt>{{ t('Fresh until', '数据有效期至') }}</dt><dd>{{ p.fmt.stamp(context.fresh_until, true) }}</dd></div>
         <div><dt>{{ t('Revision recorded', '版本记录') }}</dt><dd>{{ p.fmt.stamp(item.recorded_at, true) }}</dd></div>
       </dl>
       <p v-if="context.completeness === 'partial'" class="note hatch">{{ p.partialNote }}</p>

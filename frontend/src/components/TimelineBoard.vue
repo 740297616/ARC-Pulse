@@ -57,14 +57,14 @@ const listItems = computed(() => upcomingOnly.value ? items.value.filter(item =>
 const hasFilters = computed(() => p.filters.condition || p.filters.tier || (!props.compact && p.filters.map) || p.invalidMap)
 const noResults = computed(() => {
   if (items.value.length) return ''
-  if (!currentItems.value.length && hasFilters.value) return t('No matches for these filters.', '当前筛选无匹配。')
-  if (!p.fresh || !covered.value) return t('No verified entries in this view. Uncovered times are unknown.', '此视野暂无核验记录；未覆盖时段情况未知。')
-  return t('No conditions scheduled in this window.', '此窗口没有已排定的条件。')
+  if (!currentItems.value.length && hasFilters.value) return t('No matches for these filters.', '没有符合筛选条件的场次。')
+  if (!p.fresh || !covered.value) return t('No verified entries in this view. Uncovered times are unknown.', '该时段暂无核验记录，未覆盖时段的情况未知。')
+  return t('No conditions scheduled in this window.', '该时段没有已公布的地图条件。')
 })
 const title = computed(() => {
   if (upcomingOnly.value) return covered.value ? t('Up next', '接下来') : t('Next known', '已知下一场')
   if (list.value && props.compact && isSmall.value) return t('Schedule', '排期')
-  return props.compact ? p.selected?.name : t('Map conditions', '地图条件')
+  return props.compact ? p.selectedName : t('Map conditions', '地图条件')
 })
 </script>
 
@@ -73,7 +73,7 @@ const title = computed(() => {
     <div class="toolbar" :class="{ simplified: compact && isSmall && !expanded && !hasFilters && !pinned && list }">
       <div class="board-heading">
         <h2>{{ title }}</h2><i></i>
-        <span class="eyebrow muted">{{ t(`${hours}-hour view`, `${hours} 小时视野`) }}</span>
+        <span class="eyebrow muted">{{ t(`${hours}-hour view`, `${hours} 小时排期`) }}</span>
         <button v-if="compact && isSmall && !hasFilters && !pinned && list" class="icon-btn" :aria-expanded="expanded" :aria-label="t('Schedule controls', '排期操作')" @click="expanded = !expanded"><SlidersHorizontal /></button>
       </div>
       <EventFilters :hide-map="compact" />
@@ -88,7 +88,7 @@ const title = computed(() => {
       </div>
     </div>
     <div v-if="(list && !isSmall) || pinned || !compact" class="view-period muted">
-      <span>{{ p.region?.name }} · {{ p.fmt.stamp(from) }} – {{ p.fmt.relative(to, from) }}</span>
+      <span>{{ p.regionName }} · {{ p.fmt.stamp(from) }} – {{ p.fmt.relative(to, from) }}</span>
       <span v-if="pinned">{{ t('Following paused', '已暂停跟随') }}</span>
     </div>
     <RegionComparison v-if="!compact" :from="from" :to="to" />
@@ -99,7 +99,7 @@ const title = computed(() => {
       <button v-if="hasFilters" class="text-link" @click="p.clearFilters()">{{ t('Clear filters', '清除筛选') }}</button>
       <button v-else-if="to < last" class="text-link" @click="shift(1)">{{ t('Next window', '下一时段') }} →</button>
     </p>
-    <p v-if="upcomingOnly && !listItems.length" class="note">{{ t('No further starts published in this view.', '此视野内尚未公布更多场次。') }}</p>
+    <p v-if="upcomingOnly && !listItems.length" class="note">{{ t('No further starts published in this view.', '该时段内尚未公布更多场次。') }}</p>
     <EventList v-if="list" :compact="compact" :items="listItems" />
     <TimeLanes v-else :compact="compact" :items="items" :from="from" :to="to" :hours="hours" />
     <p v-if="to > last" class="cutoff hatch">{{ t('Not published beyond', '此时间之后尚未公布') }} {{ p.fmt.stamp(last) }}</p>

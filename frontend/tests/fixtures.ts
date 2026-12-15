@@ -27,8 +27,8 @@ const minor = { condition: second, tier: second.tier }
 export const current = occurrence(1, -1_209_000, 2_391_000)
 export const events = [
   current, occurrence(2, -1_209_000, 2_391_000, minor),
-  occurrence(3, 2_391_000, 5_991_000, { condition: { code: 'snap', name: 'Cold Snap' } }),
-  occurrence(4, 2_391_000, 5_991_000, { ...minor, condition: { code: 'loot', name: 'Launch Tower Loot' } }),
+  occurrence(3, 2_391_000, 5_991_000, { condition: { code: 'cold-snap', name: 'Cold Snap' } }),
+  occurrence(4, 2_391_000, 5_991_000, { ...minor, condition: { code: 'launch-tower-loot', name: 'Launch Tower Loot' } }),
   occurrence(5, 6 * HOUR, 7 * HOUR, { ...minor, map: gate }),
 ]
 export function schedule(items = events, region = 'europe'): Schedule {

@@ -24,9 +24,9 @@ const waiting = computed(() => {
         <CircleCheck v-if="p.fresh" /><Clock3 v-else />
         {{ p.fresh ? t('Verified', '已核验') : p.status === 'uncovered' ? t('Outside coverage', '超出覆盖范围') : t('Delayed', '数据延迟') }}
       </div>
-      <a :href="info.source.url" target="_blank" rel="noopener noreferrer">{{ info.source.name }} · {{ info.source.kind === 'community' ? t('Community', '社区来源') : t('Official', '官方来源') }} <ExternalLink /></a>
+      <a :href="info.source.url" target="_blank" rel="noopener noreferrer">{{ p.label('source', info.source) }} · {{ info.source.kind === 'community' ? t('Community', '社区来源') : t('Official', '官方来源') }} <ExternalLink /></a>
       <span>{{ t('Checked', '最近核验') }} <time :datetime="info.checked_at">{{ p.fmt.stamp(info.checked_at, true) }}</time></span>
-      <span>{{ t('Fresh until', '新鲜度截止') }} <time :datetime="info.fresh_until">{{ p.fmt.stamp(info.fresh_until) }}</time></span>
+      <span>{{ t('Fresh until', '数据有效期至') }} <time :datetime="info.fresh_until">{{ p.fmt.stamp(info.fresh_until) }}</time></span>
       <button class="icon-btn" :disabled="p.schedule.pending || waiting" :aria-label="t('Refresh', '刷新')" :title="t('Refresh', '刷新')" @click="p.refresh"><RefreshCw /></button>
     </div>
     <div v-if="(info && p.schedule.error) || p.catalog.error" class="attention" role="status">{{ t('Refresh failed.', '刷新失败。') }} {{ p.message(p.schedule.error?.code ?? p.catalog.error?.code) }}</div>

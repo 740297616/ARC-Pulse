@@ -21,7 +21,7 @@ const waiting = computed(() => {
     <template v-else>
       <strong>{{ t('Schedule unavailable', '排期暂不可用') }}</strong>
       <p>{{ p.unavailable }}</p>
-      <small v-if="p.schedule.error?.requestId || p.catalog.error?.requestId">ID · {{ p.schedule.error?.requestId ?? p.catalog.error?.requestId }}</small>
+      <small v-if="p.schedule.error?.requestId || p.catalog.error?.requestId">{{ t('ID', '请求编号') }} · {{ p.schedule.error?.requestId ?? p.catalog.error?.requestId }}</small>
       <button class="pill" :disabled="waiting || p.schedule.pending || p.catalog.pending" @click="p.refresh"><RefreshCw />{{ waiting ? t('Please wait', '请稍候') : t('Retry', '重试') }}</button>
     </template>
     <a :href="official" target="_blank" rel="noopener noreferrer">{{ t('Official schedule', '查看官方排期') }} <ArrowUpRight /></a>

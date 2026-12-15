@@ -9,8 +9,8 @@ const p = usePulse()
 const { t } = p
 const tiers: Tier[] = ['major', 'minor', 'unknown']
 const dimensions = computed(() => [
-  { key: 'map', label: t('All maps', '全部地图'), options: p.maps },
-  { key: 'condition', label: t('All conditions', '全部条件'), options: p.conditions },
+  { key: 'map', label: t('All maps', '全部地图'), options: p.maps.map(map => ({ code: map.code, name: p.label('map', map) })) },
+  { key: 'condition', label: t('All conditions', '全部条件'), options: p.conditions.map(condition => ({ code: condition.code, name: p.label('condition', condition) })) },
   { key: 'tier', label: t('All tiers', '全部等级'), options: tiers.map(code => ({ code, name: p.tier(code) })) },
 ] as const)
 function set(key: keyof Filters, event: Event) {
@@ -22,7 +22,7 @@ function set(key: keyof Filters, event: Event) {
   <div class="filters">
     <template v-for="dim in dimensions" :key="dim.key">
       <label v-if="dim.key !== 'map' || !hideMap" :class="{ chosen: p.filters[dim.key] }">
-        <span class="eyebrow">{{ dim.options.find(opt => opt.code === p.filters[dim.key])?.name ?? (p.filters[dim.key] || dim.label) }}</span>
+        <span class="eyebrow">{{ dim.options.find(opt => opt.code === p.filters[dim.key])?.name ?? (p.filters[dim.key] ? t('Unknown', '未知') : dim.label) }}</span>
         <ChevronDown />
         <select :value="p.filters[dim.key]" :aria-label="dim.label" :data-filter="dim.key" @change="set(dim.key, $event)">
           <option value="">{{ dim.label }}</option>

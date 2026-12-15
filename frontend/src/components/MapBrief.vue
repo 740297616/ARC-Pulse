@@ -20,9 +20,9 @@ const groups = computed(() => [
 ])
 const filtered = computed(() => p.invalidMap || p.filters.condition || p.filters.tier)
 const empty = computed(() => {
-  if (filtered.value) return t('No matches for these filters.', '当前筛选无匹配。')
-  if (!p.full) return t('No known conditions here. Coverage is incomplete.', '暂无已知条件，覆盖不完整。')
-  return t('No conditions scheduled in the verified window.', '已核验时段内未排定条件。')
+  if (filtered.value) return t('No matches for these filters.', '没有符合筛选条件的场次。')
+  if (!p.full) return t('No known conditions here. Coverage is incomplete.', '数据覆盖不完整，暂无已知排期。')
+  return t('No conditions scheduled in the verified window.', '已核验的时段内没有排期。')
 })
 </script>
 
@@ -55,11 +55,11 @@ const empty = computed(() => {
           <div v-if="group.active" class="progress" aria-hidden="true"><div :style="{ width: `${100 * (p.now - group.from) / (group.to - group.from)}%` }"></div></div>
           <button v-for="item in group.events" :key="item.event_id" class="condition" data-roam @click="p.openEvent(item)">
             <TierMark :value="item.tier" />
-            <span>{{ item.condition.name }} <small v-if="item.revision > 1">↻ {{ t('Changed', '已修订') }}</small></span>
+            <span>{{ p.label('condition', item.condition) }} <small v-if="item.revision > 1">↻ {{ t('Changed', '已修订') }}</small></span>
             <span class="eyebrow">{{ p.tier(item.tier) }}</span><ChevronRight class="forward" />
           </button>
         </section>
-        <p v-if="summary.current.length && !summary.next.length" class="not-yet">{{ t('Next start not published in this window.', '窗口内尚未公布下一场。') }}</p>
+        <p v-if="summary.current.length && !summary.next.length" class="not-yet">{{ t('Next start not published in this window.', '该时段内尚未公布下一场。') }}</p>
       </template>
       <div v-if="!known" class="partial">{{ t('Partial coverage · known times only', '部分覆盖 · 仅显示已知排期') }}</div>
       <div class="brief-end"><RouterLink class="action" :to="{ name: 'timeline', query: p.query }">{{ t('View full schedule', '查看完整排期') }}<ArrowRight /></RouterLink></div>

@@ -13,7 +13,7 @@ const { t } = p
       <div class="foot-top">
         <div>
           <div class="wordmark"><img :src="'/pulse.svg'" alt="" />ARC PULSE <span class="mono version">v0.1.0</span></div>
-          <div class="tagline" lang="en">Track Every World Event.</div>
+          <div class="tagline">{{ t('Track Every World Event.', '追踪全球每一场地图事件') }}</div>
         </div>
         <div class="credits">
           <div>
@@ -28,7 +28,7 @@ const { t } = p
         </div>
       </div>
       <div class="disclaimers">
-        <p lang="en">ARC Pulse is an independent, unofficial fan-made project. Not affiliated with or endorsed by Embark Studios. We have no partnership with Embark Studios and no affiliation, partnership or endorsement from Nexon. ARC Raiders and all related trademarks, game content and intellectual property belong to their respective owners. Data from public online sources is for reference only and may be delayed or inaccurate. Please check in-game.</p>
+        <p lang="en">ARC Pulse is an independent, unofficial fan-made project. Not affiliated with or endorsed by Embark Studios.<span v-if="p.lang === 'en'"> We have no partnership with Embark Studios and no affiliation, partnership or endorsement from Nexon. ARC Raiders and all related trademarks, game content and intellectual property belong to their respective owners. Data from public online sources is for reference only and may be delayed or inaccurate. Please check in-game.</span></p>
         <p lang="zh-CN">ARC Pulse 是独立的非官方社区项目，与 Embark Studios 或 Nexon 无隶属、合作或认可关系。ARC Raiders 及相关商标、游戏内容和知识产权归各自权利人所有。数据来自公开网络，仅供参考，可能存在延迟或误差，请以游戏内实际信息为准。</p>
       </div>
     </div>
@@ -50,6 +50,7 @@ a svg { width: 16px; }
 .credits > div + div { margin-top: 5px; }
 a:hover { text-decoration: underline; }
 .disclaimers { display: grid; grid-template-columns: 1.35fr 1fr; padding-block: 21px calc(28px + env(safe-area-inset-bottom)); gap: 12px 42px; border-top: 1px solid #293548; font-size: .8rem; line-height: 1.65; }
+.disclaimers:lang(zh) p[lang="zh-CN"] { order: -1; }
 @media (max-width: 767px) {
   .foot-top { display: grid; padding-block: 21px 10px; gap: 14px; }
   .disclaimers { grid-template-columns: 1fr; padding-top: 16px; }

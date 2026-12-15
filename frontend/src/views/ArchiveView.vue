@@ -77,12 +77,12 @@ function evidence(item: Observation) {
   <div class="shell page">
     <div class="page-heading">
       <div>
-        <p class="eyebrow kicker">{{ p.region?.name ?? p.regionCode }} / {{ p.zone === 'UTC' ? 'UTC' : t('Local time', '本地时间') + ' · ' + p.fmt.offset(p.now) }}</p>
+        <p class="eyebrow kicker">{{ p.regionName }} / {{ p.zone === 'UTC' ? 'UTC' : t('Local time', '本地时间') + ' · ' + p.fmt.offset(p.now) }}</p>
         <h1>{{ history ? p.titles.history : p.titles.statistics }}</h1>
       </div>
       <RouterLink :to="{ name: history ? 'statistics' : 'history', query: p.query }" class="pill">{{ history ? p.titles.statistics : p.titles.history }} →</RouterLink>
     </div>
-    <p class="intro">{{ history ? t('Observed schedules only. Advance notices and observations do not establish what happened in-game.', '只收录实际观测到的排期。提前预告与观测记录均不代表游戏实况。') : t('Occurrences verified during their scheduled interval, counted once by start time. Not a measure of matches played.', '统计在排定时段内得到核验的场次，按开始时刻计一次，不代表实际对局次数。') }}</p>
+    <p class="intro">{{ history ? t('Observed schedules only. Advance notices and observations do not establish what happened in-game.', '只收录实际观测到的排期。提前预告与观测记录均不代表游戏实况。') : t('Occurrences verified during their scheduled interval, counted once by start time. Not a measure of matches played.', '只统计在计划时段内核验过的场次，每场按开始时间计一次。每小时场次按已覆盖的时长计算。') }}</p>
     <div class="archive-controls">
       <div class="dates">
         <label>{{ t('From', '开始日期') }}<input v-model="from" type="date" :max="today" /></label>
@@ -103,17 +103,17 @@ function evidence(item: Observation) {
       <template v-if="data">
         <div class="coverage">
           <strong>{{ t('Coverage', '覆盖率') }} · {{ (100 * data.coverage_ratio).toFixed(1) }}%</strong>
-          <span>{{ t('Observed hours', '覆盖小时数') }} · {{ (hours * data.coverage_ratio).toFixed(2) }} / {{ hours.toFixed(2) }} h</span>
+          <span>{{ t('Observed hours', '已覆盖时长') }} · {{ (hours * data.coverage_ratio).toFixed(2) }} / {{ hours.toFixed(2) }} {{ t('h', '小时') }}</span>
           <span>{{ t('First observation', '最早观测') }} · {{ data.first_observed_at ? p.fmt.stamp(data.first_observed_at) : t('None', '暂无') }}</span>
-          <a v-if="data.source" class="text-link" :href="data.source.url" target="_blank" rel="noopener noreferrer">{{ data.source.name }} <ExternalLink /></a>
+          <a v-if="data.source" class="text-link" :href="data.source.url" target="_blank" rel="noopener noreferrer">{{ p.label('source', data.source) }} <ExternalLink /></a>
         </div>
-        <p v-if="data.coverage_ratio < 1" class="note warn hatch" role="status">{{ t('Incomplete coverage. Missing observations do not mean zero occurrences. Avoid comparing rates across gaps.', '覆盖不足。缺测不等于零次，不宜跨缺口比较频率。') }}</p>
+        <p v-if="data.coverage_ratio < 1" class="note warn hatch" role="status">{{ t('Incomplete coverage. Missing observations do not mean zero occurrences. Avoid comparing rates across gaps.', '部分时段缺少数据，仍可能有活动。请谨慎比较出现频率。') }}</p>
         <p v-if="!data.items.length" class="note">{{ data.coverage_ratio < 1 ? t('No observations to show for this selection.', '此范围内没有可展示的观测记录。') : t('No matching records in this covered interval.', '已覆盖区间内没有匹配记录。') }}</p>
         <template v-if="records">
           <article v-for="(item,index) in records.items" :key="`${item.event_id}-${item.observed_at}-${index}`" class="record">
             <div>
-              <h3><TierMark :value="item.tier" /> {{ item.condition.name }}</h3>
-              <span class="muted">{{ item.map.name }} · {{ p.tier(item.tier) }} · {{ t('Revision', '版本') }} {{ item.revision }}</span>
+              <h3><TierMark :value="item.tier" /> {{ p.label('condition', item.condition) }}</h3>
+              <span class="muted">{{ p.label('map', item.map) }} · {{ p.tier(item.tier) }} · {{ t('Revision', '版本') }} {{ item.revision }}</span>
             </div>
             <div>
               <strong>{{ p.fmt.stamp(item.starts_at) }} – {{ p.fmt.relative(item.ends_at, item.starts_at) }}</strong>
@@ -121,7 +121,7 @@ function evidence(item: Observation) {
             </div>
             <div>
               <span :class="item.state === 'scheduled' ? 'tide' : 'attention'">{{ evidence(item) }}</span>
-              <div><a class="text-link" :href="item.source.url" target="_blank" rel="noopener noreferrer">{{ item.source.name }} ↗</a></div>
+              <div><a class="text-link" :href="item.source.url" target="_blank" rel="noopener noreferrer">{{ p.label('source', item.source) }} ↗</a></div>
             </div>
           </article>
           <button v-if="records.next_cursor" class="pill more" :disabled="pending || waiting" @click="archive.refresh(true)">{{ t('Load more', '加载更多') }}</button>
@@ -129,10 +129,10 @@ function evidence(item: Observation) {
         <template v-if="stats && (data.coverage_ratio > 0 || stats.items.length)">
           <div class="totals eyebrow">{{ t('Sample size', '样本量') }} · {{ stats.total }}</div>
           <table v-if="stats.items.length">
-            <thead><tr><th>{{ t('Condition', '地图条件') }}</th><th>{{ t('Count', '场次') }}</th><th>{{ t('Per covered hour', '每覆盖小时') }}</th></tr></thead>
+            <thead><tr><th>{{ t('Condition', '地图条件') }}</th><th>{{ t('Count', '场次') }}</th><th>{{ t('Per covered hour', '每小时场次') }}</th></tr></thead>
             <tbody>
               <tr v-for="item in stats.items" :key="item.condition.code">
-                <th>{{ item.condition.name }}<div class="meter"><i :style="{ width: `${100 * item.count / max}%` }"></i></div></th>
+                <th>{{ p.label('condition', item.condition) }}<div class="meter"><i :style="{ width: `${100 * item.count / max}%` }"></i></div></th>
                 <td>{{ item.count }}</td><td>{{ item.per_hour === null ? '—' : item.per_hour.toLocaleString(p.lang, {maximumFractionDigits: 4}) }}</td>
               </tr>
             </tbody>

@@ -6,7 +6,7 @@ import PanelDialog from './PanelDialog.vue'
 import type { Name } from '../api/types'
 
 defineProps<{ map: Name }>()
-const { t } = usePulse()
+const { t, label } = usePulse()
 const open = ref(false)
 const frame = ref<HTMLElement>()
 const scale = ref(1)
@@ -44,13 +44,13 @@ function close() {
 
 <template>
   <button class="expand icon-btn" :aria-label="t('Explore illustration', '浏览地图插画')" aria-haspopup="dialog" @click="open = true"><Expand /></button>
-  <PanelDialog v-if="open" wide :title="map.name" @close="close">
+  <PanelDialog v-if="open" wide :title="label('map', map)" @close="close">
     <div ref="frame" class="viewport" :class="{ zoomed: scale > 1 }" tabindex="0"
       @pointerdown="start" @pointermove="drag" @lostpointercapture="origin = undefined"
       @wheel.prevent="zoom(scale + (Math.sign($event.deltaY) * -0.5))"
       @keydown.left.prevent="pan(x + 48, y)" @keydown.right.prevent="pan(x - 48, y)"
       @keydown.up.prevent="pan(x, y + 48)" @keydown.down.prevent="pan(x, y - 48)">
-      <img :src="`/maps/${map.code}.svg`" :alt="map.name" draggable="false" :style="{transform: `translate(${x}px, ${y}px) scale(${scale})`}" />
+      <img :src="`/maps/${map.code}.svg`" :alt="label('map', map)" draggable="false" :style="{transform: `translate(${x}px, ${y}px) scale(${scale})`}" />
     </div>
     <div class="scene-tools">
       <span>{{ t('Original illustration · Drag or use arrow keys when zoomed', '原创场景插画 · 放大后可拖动或按方向键平移') }}</span>

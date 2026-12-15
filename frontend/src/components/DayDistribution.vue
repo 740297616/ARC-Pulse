@@ -4,7 +4,17 @@ import { usePulse } from '../composables/pulse'
 import type { Statistics } from '../api/types'
 
 const props = defineProps<{ daily: Statistics['daily'] }>()
-const { t } = usePulse()
+const p = usePulse()
+const { t } = p
+// These are UTC calendar days, independent of the chosen display time zone.
+const dayLabel = computed(() => new Intl.DateTimeFormat(p.lang === 'zh' ? 'zh-CN' : 'en-GB', {
+  month: 'short', day: 'numeric', timeZone: 'UTC',
+}))
+function coverage(ratio: number) {
+  if (!ratio) return t('No coverage', '缺测')
+  const percent = (ratio * 100).toFixed(1) + '%'
+  return t(percent + ' covered', '覆盖率 ' + percent)
+}
 const max = computed(() => Math.max(1, ...props.daily.map(day => day.count ?? 0)))
 </script>
 
@@ -14,10 +24,10 @@ const max = computed(() => Math.max(1, ...props.daily.map(day => day.count ?? 0)
     <p class="muted">{{ t('Each day is clipped to your selection. Stripes indicate missing coverage.', '按 UTC 日汇总所选时段。斜纹表示缺测。') }}</p>
     <div class="days">
       <div v-for="day in daily" :key="day.date" class="day" :class="{ hatch: day.coverage_ratio === 0 }">
-        <time :datetime="day.date">{{ day.date.slice(5) }}</time>
+        <time :datetime="day.date">{{ dayLabel.format(new Date(day.date)) }}</time>
         <strong>{{ day.count ?? '—' }}</strong>
         <div class="gauge"><i :style="{ width: `${100 * (day.count ?? 0) / max}%` }"></i></div>
-        <small>{{ day.coverage_ratio > 0 ? `${(day.coverage_ratio * 100).toFixed(1)}% ${t('covered', '覆盖')}` : t('No coverage', '缺测') }}</small>
+        <small>{{ coverage(day.coverage_ratio) }}</small>
       </div>
     </div>
   </section>

@@ -22,7 +22,7 @@ watch(() => p.now, () => { if (target.value) other.poll() })
 const common = computed(() => {
   const a = p.batch
   const b = data.value
-  if (!a || !b || !p.fresh || trust(b.context, p.now, p.synced) !== 'fresh') return
+  if (!a || !b || !target.value || !p.fresh || trust(b.context, p.now, p.synced) !== 'fresh') return
   if ([a, b].some(s => s.next_cursor || s.context.completeness !== 'complete')) return
   const left = Math.max(props.from, p.now, ...[a, b].map(s => Date.parse(s.window.from)))
   const right = Math.min(props.to, ...[a, b].flatMap(s => [Date.parse(s.window.to), Date.parse(s.context.coverage.to)]))
@@ -36,8 +36,8 @@ const common = computed(() => {
   const exclusive = (one: Map<string, Scheduled>, two: Map<string, Scheduled>) => [...one].filter(([k]) => !two.has(k)).map(([,e]) => e)
   const local = exclusive(first, second)
   return { left, right, same: first.size - local.length, columns: [
-    { name: p.region?.name, code: p.regionCode, events: local, info: a.context },
-    { name: target.value?.name, code: code.value, events: exclusive(second, first), info: b.context },
+    { name: p.regionName, code: p.regionCode, events: local, info: a.context },
+    { name: p.label('region', target.value), code: code.value, events: exclusive(second, first), info: b.context },
   ] }
 })
 </script>
@@ -47,25 +47,25 @@ const common = computed(() => {
     <label><ArrowLeftRight />{{ t('Compare regions', '地区对照') }}
       <select v-model="code" data-test="compare">
         <option value="">{{ t('Off', '关闭') }}</option>
-        <option v-for="region in alternatives" :key="region.code" :value="region.code">{{ region.name }}</option>
+        <option v-for="region in alternatives" :key="region.code" :value="region.code">{{ p.label('region', region) }}</option>
       </select>
     </label>
     <template v-if="target">
       <span v-if="pending && !data" role="status">{{ t('Checking schedule…', '正在核对排期…') }}</span>
       <span v-else-if="error" class="attention" role="status">{{ p.message(error.code) }}</span>
-      <span v-else-if="!common" class="attention" role="status">{{ t('Comparison requires fresh, complete coverage in both regions.', '需两区均有新鲜、完整且重叠的排期才能对照。') }}</span>
+      <span v-else-if="!common" class="attention" role="status">{{ t('Comparison requires fresh, complete coverage in both regions.', '两个地区的排期均须完整、在有效期内且时段有重叠，才能进行对照。') }}</span>
       <template v-else>
         <span class="muted">{{ p.fmt.interval(common.left, common.right, p.now) }} · {{ t(`${common.same} identical slots`, `${common.same} 项相同排期`) }}</span>
         <p>{{ t('Only differences in map, condition or exact interval are listed. Both sides use the same display clock.', '下方仅列出地图、条件或起止时刻不同的排期。两区采用同一显示时区。') }}</p>
         <div class="columns">
           <section v-for="column in common.columns" :key="column.code">
             <h3>{{ column.name }} · {{ column.events.length }}</h3>
-            <small><a :href="column.info.source.url" rel="noopener noreferrer" target="_blank">{{ column.info.source.name }} ↗</a> · {{ t('Checked', '核验于') }} {{ p.fmt.time(column.info.checked_at, true, true) }}</small>
+            <small><a :href="column.info.source.url" rel="noopener noreferrer" target="_blank">{{ p.label('source', column.info.source) }} ↗</a> · {{ t('Checked', '核验于') }} {{ p.fmt.time(column.info.checked_at, true, true) }}</small>
             <CollectionNotice :context="column.info" />
             <div class="differences">
               <RouterLink v-for="item in column.events" :key="item.event_id" :to="{ name: 'timeline', query: { ...p.query, region: column.code, event: item.event_id } }">
                 <span>{{ p.fmt.interval(start(item), end(item), p.now) }}</span>
-                <span>{{ item.map.name }} · <b>{{ item.condition.name }}</b></span>
+                <span>{{ p.label('map', item.map) }} · <b>{{ p.label('condition', item.condition) }}</b></span>
               </RouterLink>
             </div>
           </section>

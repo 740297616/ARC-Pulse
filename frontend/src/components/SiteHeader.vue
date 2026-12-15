@@ -29,13 +29,13 @@ function pickRegion(code: string) {
       </nav>
       <div class="preferences">
         <button class="region-btn" :title="regionTitle" data-test="region" aria-haspopup="dialog" @click="modal = 'region'">
-          <Globe2 /><span class="sr">{{ regionTitle }}: </span><span aria-live="polite">{{ p.region?.name ?? t('Region', '地区') }}</span><ChevronDown />
+          <Globe2 /><span v-if="p.regionName !== regionTitle" class="sr">{{ regionTitle }}: </span><span aria-live="polite">{{ p.regionName }}</span><ChevronDown />
         </button>
         <button class="zone-btn" :title="zoneTitle" data-test="zone" @click="toggleZone">
           <span class="sr">{{ zoneTitle }}: </span><span class="mono">{{ p.fmt.time(p.now, true) }}</span>
           <span>{{ p.zone === 'UTC' ? 'UTC' : t('Local', '本地') }}</span>
         </button>
-        <button class="lang-btn" :aria-label="p.lang === 'en' ? '简体中文' : 'English'" data-test="lang" @click="toggleLanguage">
+        <button class="lang-btn" :aria-label="t('Switch to Simplified Chinese', '切换到英语')" :title="t('简体中文', '切换到英语')" data-test="lang" @click="toggleLanguage">
           {{ p.lang === 'en' ? '中' : 'EN' }}
         </button>
         <button class="icon-btn menu-btn" :aria-label="t('Menu', '菜单')" aria-haspopup="dialog" @click="modal = 'menu'"><Menu /></button>
@@ -46,7 +46,7 @@ function pickRegion(code: string) {
     <p class="muted">{{ t('Choose your in-game server region. This is separate from the time zone.', '请选择游戏内的服务器地区，显示时区与选区互相独立。') }}</p>
     <div class="option-list" @keydown="moveFocus">
       <button v-for="item in p.regions" :key="item.code" data-roam :aria-pressed="p.regionCode === item.code" :data-region="item.code" @click="pickRegion(item.code)">
-        {{ item.name }}
+        {{ p.label('region', item) }}
         <small :class="item.availability === 'available' ? 'tide' : 'muted'">{{ item.availability === 'available' ? t('Available', '已开放') : t('Unavailable', '未开放') }}</small>
         <Check v-if="p.regionCode === item.code" />
       </button>
@@ -58,7 +58,7 @@ function pickRegion(code: string) {
     <nav class="option-list">
       <RouterLink v-for="(title, name) in p.titles" :key="name" :to="{ name, query: p.query }" @click="modal = undefined">{{ title }}</RouterLink>
       <button @click="toggleZone"><Clock3 />{{ zoneTitle }}<small>{{ p.zone === 'UTC' ? 'UTC' : t('Local', '本地') }} · {{ p.fmt.time(p.now) }}</small></button>
-      <button @click="toggleLanguage"><Languages />{{ t('Language', '语言') }}<small>{{ p.lang === 'en' ? '简体中文' : 'English' }}</small></button>
+      <button @click="toggleLanguage"><Languages />{{ t('Language', '语言') }}<small>{{ t('简体中文', '英语 (English)') }}</small></button>
     </nav>
   </PanelDialog>
 </template>

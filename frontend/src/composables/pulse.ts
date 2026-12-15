@@ -39,6 +39,7 @@ function createPulse() {
     if (code && !param('region') && !eventId.value) firstRegion.value = code
   })
   const region = computed(() => regions.value.find(item => item.code === regionCode.value))
+  const regionName = computed(() => region.value ? prefs.label('region', region.value) : t('Server region', '服务器地区'))
   const enabled = computed(() => region.value?.availability === 'available')
   const query = computed<LocationQueryRaw>(() => {
     const { condition, tier, map } = filters.value
@@ -80,6 +81,7 @@ function createPulse() {
     else if (batch.value) focus.value = defaultMap(maps.value, fresh.value ? visible.value : [], now.value)
   }, { immediate: true })
   const selected = computed(() => maps.value.find(map => map.code === focus.value) ?? maps.value[0])
+  const selectedName = computed(() => selected.value ? prefs.label('map', selected.value) : t('Map conditions', '地图条件'))
   const invalidMap = computed(() => Boolean(filters.value.map && !maps.value.some(map => map.code === filters.value.map)))
   const selectedItems = computed(() => invalidMap.value ? [] : visible.value.filter(item => item.map.code === selected.value?.code))
   const detailStatus = computed(() => {
@@ -137,8 +139,8 @@ function createPulse() {
     : t('Last record only · current status unverified.', '仅为上次记录，当前状态待核实。'))
   const busy = computed(() => !batch.value && (catalog.pending.value && !catalog.data.value || schedule.pending.value))
   return reactive({
-    ...prefs, now, synced, client, catalog, schedule, detail, region, regions, regionCode, enabled, maps, conditions,
-    page, query, filters, eventId, batch, status, fresh, full, visible, selected, invalidMap, selectedItems,
+    ...prefs, now, synced, client, catalog, schedule, detail, regionName, regions, regionCode, enabled, maps, conditions,
+    page, query, filters, eventId, batch, status, fresh, full, visible, selected, selectedName, invalidMap, selectedItems,
     event, detailStatus, busy, unavailable, partialNote, staleNote,
     selectRegion, selectMap, setFilters, clearFilters, openEvent, closeEvent, refresh,
   })

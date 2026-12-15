@@ -22,7 +22,7 @@ onMounted(() => {
 onUnmounted(() => observer?.disconnect())
 
 const position = (time: number) => Math.min(100, Math.max(0, 100 * (time - props.from) / (props.to - props.from)))
-const label = (item: Scheduled) => `${item.condition.name} · ${item.map.name} · ${p.tier(item.tier)} · ${p.fmt.stamp(item.starts_at)} – ${p.fmt.stamp(item.ends_at)}`
+const label = (item: Scheduled) => `${p.label('condition', item.condition)} · ${p.label('map', item.map)} · ${p.tier(item.tier)} · ${p.fmt.stamp(item.starts_at)} – ${p.fmt.stamp(item.ends_at)}`
 const ticks = computed(() => Array.from({ length: props.hours + 1 }, (_, i) => props.from + i * HOUR))
 const lanes = computed(() => {
   const tiers: Tier[] = ['major', 'minor', 'unknown']
@@ -30,7 +30,7 @@ const lanes = computed(() => {
     .filter(tier => (!p.filters.tier || tier === p.filters.tier) && (tier !== 'unknown' || p.filters.tier || props.items.some(item => item.tier === tier)))
     .map(tier => ({ key: tier, title: p.tier(tier), tier, rows: stack(props.items.filter(item => item.tier === tier)) }))
   return p.maps.filter(map => !p.filters.map || p.filters.map === map.code)
-    .map(map => ({ key: map.code, title: map.name, tier: undefined, rows: stack(props.items.filter(item => item.map.code === map.code)) }))
+    .map(map => ({ key: map.code, title: p.label('map', map), tier: undefined, rows: stack(props.items.filter(item => item.map.code === map.code)) }))
 })
 const nearTick = computed(() => ticks.value.some(tick => Math.abs(p.now - tick) / HOUR * trackWidth.value / props.hours < 64))
 const showNow = computed(() => p.fresh && p.now >= props.from && p.now < props.to)
@@ -71,7 +71,7 @@ const shortItems = computed(() => props.items.filter(small))
                 <span class="bar-body">
                   <span v-if="start(item) < from">‹</span>
                   <TierMark v-if="!compact" :value="item.tier" />
-                  <span class="bar-title">{{ item.condition.name }}</span>
+                  <span class="bar-title">{{ p.label('condition', item.condition) }}</span>
                   <span v-if="end(item) > to">›</span>
                 </span>
               </button>
@@ -82,7 +82,7 @@ const shortItems = computed(() => props.items.filter(small))
     </div>
     <div v-if="shortItems.length" class="short-items">
       <span class="eyebrow muted">{{ t('Short intervals', '短时段') }}</span>
-      <button v-for="item in shortItems" :key="item.event_id" data-roam @click="p.openEvent(item)">{{ item.condition.name }} · {{ p.fmt.interval(item.starts_at, item.ends_at, p.now) }} →</button>
+      <button v-for="item in shortItems" :key="item.event_id" data-roam @click="p.openEvent(item)">{{ p.label('condition', item.condition) }} · {{ p.fmt.interval(item.starts_at, item.ends_at, p.now) }} →</button>
     </div>
   </div>
 </template>
@@ -121,6 +121,7 @@ const shortItems = computed(() => props.items.filter(small))
 .bar.minor.current .bar-body { background: var(--minor); }
 .bar.unknown.current .bar-body { background: var(--muted); }
 .bar-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-title:lang(zh) { white-space: normal; text-wrap: balance; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .bar.current .tier-mark { color: var(--panel); }
 .bar:hover .bar-body, .bar:focus-visible .bar-body { box-shadow: inset 0 0 0 2px currentColor; }
 .bar:focus-visible { outline-offset: 1px; z-index: 2; }

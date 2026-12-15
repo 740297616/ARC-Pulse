@@ -25,7 +25,7 @@ const groups = computed(() => groupIntervals(props.items))
       <div>
         <button v-for="item in group.events" :key="item.event_id" data-roam @click="p.openEvent(item)">
           <TierMark :value="item.tier" />
-          <span class="list-name">{{ item.condition.name }}<small v-if="!compact">{{ item.map.name }}</small></span>
+          <span class="list-name">{{ p.label('condition', item.condition) }}<small v-if="!compact">{{ p.label('map', item.map) }}</small></span>
           <span class="eyebrow muted">{{ p.tier(item.tier) }}</span><ChevronRight />
         </button>
       </div>
