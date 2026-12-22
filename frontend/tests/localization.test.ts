@@ -6,8 +6,8 @@ const codes = {
   region: ['europe', 'north-america', 'south-america', 'asia', 'oceania'],
   condition: [
     'arc-frigate', 'bird-city', 'ceasefire', 'close-scrutiny', 'cold-snap', 'electromagnetic-storm', 'harvester',
-    'hidden-bunker', 'hurricane', 'launch-tower-loot', 'locked-gate', 'lush-blooms', 'matriarch', 'night-raid',
-    'prospecting-probes', 'redirection', 'snowblind', 'uncovered-caches',
+    'hidden-bunker', 'hurricane', 'husk-graveyard', 'launch-tower-loot', 'locked-gate', 'lush-blooms', 'matriarch',
+    'night-raid', 'prospecting-probes', 'redirection', 'snowblind', 'uncovered-caches',
   ],
   source: ['embark'],
 }
@@ -19,6 +19,12 @@ describe('localized display names', () => {
       expect(displayName('zh', kind, record), code).toMatch(/\p{Script=Han}/u)
       expect(displayName('en', kind, record)).toBe(record.name)
     }
+  })
+
+  it('displays Husk Graveyard as 机械坟场 in Chinese', () => {
+    const condition = { code: 'husk-graveyard', name: 'Husk Graveyard' }
+    expect(displayName('zh', 'condition', condition)).toBe('机械坟场')
+    expect(displayName('en', 'condition', condition)).toBe('Husk Graveyard')
   })
 
   it('keeps unknown codes, brands and different namespaces distinct', () => {

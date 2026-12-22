@@ -21,7 +21,7 @@ MAPS = [
     "Stella Montis",
     "The Blue Gate",
 ]
-# Human-checked taxonomy from Map Conditions (2026-12-15); unrecognised types stay unknown.
+# Taxonomy from Map Conditions (updated 2026-12-22); unrecognised types stay unknown.
 MAJOR = {
     "ARC Frigate",
     "Ceasefire",
@@ -37,6 +37,7 @@ MAJOR = {
 MINOR = {
     "Bird City",
     "Harvester",
+    "Husk Graveyard",
     "Launch Tower Loot",
     "Lush Blooms",
     "Matriarch",

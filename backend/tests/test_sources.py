@@ -51,6 +51,15 @@ def test_parse_concurrent_duplicate_rollover():
     assert len({x.identity for x in result.slots}) == 3
 
 
+def test_condition_tiers():
+    batch = parse("metaforge", "europe", sample(labels=("Husk Graveyard", "Night Raid")))
+    assert {slot.condition: slot.tier for slot in batch.slots} == {
+        "Husk Graveyard": "minor",
+        "Night Raid": "major",
+        "Test Next": "unknown",
+    }
+
+
 @pytest.mark.parametrize(
     "key,value",
     [

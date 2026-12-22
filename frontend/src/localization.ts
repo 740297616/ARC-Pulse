@@ -31,6 +31,7 @@ const zh: Record<NameKind, Record<string, string>> = {
     harvester: '收割者',
     'hidden-bunker': '隐藏地堡',
     hurricane: '飓风',
+    'husk-graveyard': '机械坟场',
     'launch-tower-loot': '发射塔上的战利品',
     'locked-gate': '上锁的大门',
     'lush-blooms': '繁花盛开',
