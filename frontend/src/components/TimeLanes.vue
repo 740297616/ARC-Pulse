@@ -6,6 +6,7 @@ import { usePulse } from '../composables/pulse'
 import { HOUR } from '../time'
 import { active, end, stack, start } from '../schedule'
 import { moveFocus } from '../focus'
+import EventIcon from './EventIcon.vue'
 import TierMark from './TierMark.vue'
 
 const props = defineProps<{ items: Scheduled[]; from: number; to: number; hours: number; compact: boolean }>()
@@ -70,7 +71,7 @@ const shortItems = computed(() => props.items.filter(small))
                 :style="{ left: `${position(start(item))}%`, width: `${width(item)}%` }" :title="label(item)" :aria-label="label(item)" @click="p.openEvent(item)">
                 <span class="bar-body">
                   <span v-if="start(item) < from">‹</span>
-                  <TierMark v-if="!compact" :value="item.tier" />
+                  <EventIcon :item="item" />
                   <span class="bar-title">{{ p.label('condition', item.condition) }}</span>
                   <span v-if="end(item) > to">›</span>
                 </span>
@@ -82,7 +83,7 @@ const shortItems = computed(() => props.items.filter(small))
     </div>
     <div v-if="shortItems.length" class="short-items">
       <span class="eyebrow muted">{{ t('Short intervals', '短时段') }}</span>
-      <button v-for="item in shortItems" :key="item.event_id" data-roam @click="p.openEvent(item)">{{ p.label('condition', item.condition) }} · {{ p.fmt.interval(item.starts_at, item.ends_at, p.now) }} →</button>
+      <button v-for="item in shortItems" :key="item.event_id" data-roam @click="p.openEvent(item)"><EventIcon :item="item" /> {{ p.label('condition', item.condition) }} · {{ p.fmt.interval(item.starts_at, item.ends_at, p.now) }} →</button>
     </div>
   </div>
 </template>

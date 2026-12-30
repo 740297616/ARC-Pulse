@@ -7,7 +7,7 @@ import { official } from '../composables/preferences'
 import { countdown } from '../time'
 import PanelDialog from './PanelDialog.vue'
 import ShareLink from './ShareLink.vue'
-import TierMark from './TierMark.vue'
+import EventIcon from './EventIcon.vue'
 import CollectionNotice from './CollectionNotice.vue'
 
 const p = usePulse()
@@ -44,7 +44,7 @@ const mayRetry = computed(() => {
     <div v-if="item && context" class="details">
       <p class="eyebrow kicker">{{ p.regionName }} / {{ p.label('map', item.map) }}</p>
       <h2>{{ p.label('condition', item.condition) }}</h2>
-      <div class="type"><TierMark :value="item.tier" />{{ p.tier(item.tier) }} · {{ t('Revision', '版本') }} {{ item.revision }}</div>
+      <div class="type"><EventIcon :item="item" />{{ p.tier(item.tier) }} · {{ t('Revision', '版本') }} {{ item.revision }}</div>
       <p class="status" :class="{ attention: item.state !== 'scheduled' || p.detailStatus !== 'fresh' }">{{ status }}</p>
       <div class="endpoints">
         <div><small>{{ t('Scheduled start', '计划开始') }}</small><time :datetime="item.starts_at">{{ p.fmt.stamp(item.starts_at, true) }}</time></div>

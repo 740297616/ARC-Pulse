@@ -7,7 +7,7 @@ import { groupIntervals, nowNext } from '../schedule'
 import { countdown, HOUR } from '../time'
 import { moveFocus } from '../focus'
 import { official } from '../composables/preferences'
-import TierMark from './TierMark.vue'
+import EventIcon from './EventIcon.vue'
 import LoadState from './LoadState.vue'
 
 const p = usePulse()
@@ -54,7 +54,7 @@ const empty = computed(() => {
           </div>
           <div v-if="group.active" class="progress" aria-hidden="true"><div :style="{ width: `${100 * (p.now - group.from) / (group.to - group.from)}%` }"></div></div>
           <button v-for="item in group.events" :key="item.event_id" class="condition" data-roam @click="p.openEvent(item)">
-            <TierMark :value="item.tier" />
+            <EventIcon :item="item" />
             <span>{{ p.label('condition', item.condition) }} <small v-if="item.revision > 1">↻ {{ t('Changed', '已修订') }}</small></span>
             <span class="eyebrow">{{ p.tier(item.tier) }}</span><ChevronRight class="forward" />
           </button>

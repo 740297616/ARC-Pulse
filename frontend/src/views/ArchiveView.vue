@@ -9,7 +9,7 @@ import { official } from '../composables/preferences'
 import { bounds, dateInput, HOUR } from '../time'
 import EventFilters from '../components/EventFilters.vue'
 import DayDistribution from '../components/DayDistribution.vue'
-import TierMark from '../components/TierMark.vue'
+import EventIcon from '../components/EventIcon.vue'
 
 const p = usePulse()
 const { t } = p
@@ -112,7 +112,7 @@ function evidence(item: Observation) {
         <template v-if="records">
           <article v-for="(item,index) in records.items" :key="`${item.event_id}-${item.observed_at}-${index}`" class="record">
             <div>
-              <h3><TierMark :value="item.tier" /> {{ p.label('condition', item.condition) }}</h3>
+              <h3><EventIcon :item="item" /> {{ p.label('condition', item.condition) }}</h3>
               <span class="muted">{{ p.label('map', item.map) }} · {{ p.tier(item.tier) }} · {{ t('Revision', '版本') }} {{ item.revision }}</span>
             </div>
             <div>
@@ -132,7 +132,7 @@ function evidence(item: Observation) {
             <thead><tr><th>{{ t('Condition', '地图条件') }}</th><th>{{ t('Count', '场次') }}</th><th>{{ t('Per covered hour', '每小时场次') }}</th></tr></thead>
             <tbody>
               <tr v-for="item in stats.items" :key="item.condition.code">
-                <th>{{ p.label('condition', item.condition) }}<div class="meter"><i :style="{ width: `${100 * item.count / max}%` }"></i></div></th>
+                <th><EventIcon :item="item" /> {{ p.label('condition', item.condition) }}<div class="meter"><i :style="{ width: `${100 * item.count / max}%` }"></i></div></th>
                 <td>{{ item.count }}</td><td>{{ item.per_hour === null ? '—' : item.per_hour.toLocaleString(p.lang, {maximumFractionDigits: 4}) }}</td>
               </tr>
             </tbody>
@@ -156,7 +156,7 @@ function evidence(item: Observation) {
 .coverage strong { color: var(--tide); }
 .coverage svg { width: 16px; }
 .record { display: grid; grid-template-columns: 1fr 1.25fr .8fr; align-items: center; gap: 10px 24px; padding-block: 20px; border-bottom: 1px solid var(--line); font-size: .94rem; line-height: 1.75; }
-.record h3 { display: flex; gap: 10px; margin-bottom: 6px; }
+.record h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
 .more { margin-top: 24px; }
 .totals { margin-block: 26px 8px; color: var(--sun); }
 table { width: 100%; border-collapse: collapse; text-align: right; }

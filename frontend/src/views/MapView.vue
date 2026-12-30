@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { ArrowRight, ChevronDown, List } from 'lucide-vue-next'
 import { RouterLink } from 'vue-router'
 import { usePulse } from '../composables/pulse'
+import { mapImage } from '../images'
 import { nowNext } from '../schedule'
 import PanelDialog from '../components/PanelDialog.vue'
 import MapBrief from '../components/MapBrief.vue'
@@ -33,7 +34,7 @@ const description = computed(() => {
 <template>
   <div class="stage">
     <div class="scene" aria-hidden="true">
-      <img v-if="p.selected && !p.invalidMap && !failed" :key="p.selected.code" :src="`/maps/${p.selected.code}.svg`" fetchpriority="high" alt="" @error="failed = true" />
+      <img v-if="p.selected && !p.invalidMap && !failed" :key="p.selected.code" :src="mapImage(p.selected.code)" fetchpriority="high" alt="" @error="failed = true" />
     </div>
     <div class="shell stage-layout">
       <MapIndex class="desktop-index" />

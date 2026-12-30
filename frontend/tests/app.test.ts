@@ -59,7 +59,7 @@ describe('map application', () => {
     await render()
     expect(requests[1]?.searchParams.get('region')).toBe('europe')
     expect(wrapper.get('h1').text()).toBe('Spaceport')
-    expect(wrapper.get('.scene img').attributes('src')).toBe('/maps/spaceport.svg')
+    expect(wrapper.get('.scene img').attributes('src')).toBe('/images/maps/spaceport.svg')
     expect(nowCard().findAll('.progress')).toHaveLength(1)
     expect(nowCard().text()).toContain('39:51')
     expect(nowCard().findAll('.condition')).toHaveLength(4)
@@ -76,6 +76,18 @@ describe('map application', () => {
     expect(footer.get('time').attributes('datetime')).toBe(catalog.last_success_at)
     expect(footer.get('a[href="https://metaforge.app/"]').text()).toContain('MetaForge')
     expect(footer.get('a[href="https://github.com/740297616/ARC-Pulse"]').text()).toContain('GitHub')
+  })
+
+  it('uses condition artwork across languages and keeps tier symbols for events without artwork', async () => {
+    const future = occurrence(6, 0, HOUR, { condition: { code: 'future-event', name: 'Future Event' } })
+    await render('/', withSchedule(schedule([...events, future])))
+    expect(nowCard().get('.event-icon.major').attributes('style')).toContain('/images/events/480px-Icon_HiddenBunker.png.webp')
+    expect(nowCard().get('.event-icon.minor').attributes('style')).toContain('/images/events/480px-Icon_ARC_Harvester.png.webp')
+    expect(nowCard().get('.condition svg.tier-mark').classes()).toContain('major')
+    expect(wrapper.findAll('.bar .event-icon')).toHaveLength(4)
+    await wrapper.get('[data-test="lang"]').trigger('click')
+    expect(nowCard().get('.event-icon.major').attributes('style')).toContain('HiddenBunker.png.webp')
+    expect(nowCard().text()).toContain('隐藏地堡')
   })
 
   it('honors the deep link instead of the saved map, handles broken images and arrow navigation', async () => {
@@ -339,7 +351,7 @@ describe('Chinese interface', () => {
     await button('浏览地图插画').trigger('click')
     expect(wrapper.get('dialog').attributes('aria-label')).toBe('太空港')
     expect(wrapper.get('dialog img').attributes('alt')).toBe('太空港')
-    expect(wrapper.get('dialog img').attributes('src')).toBe('/maps/spaceport.svg')
+    expect(wrapper.get('dialog img').attributes('src')).toBe('/images/maps/spaceport.svg')
     await button('关闭').trigger('click')
     await toggleLanguage()
     expect(wrapper.get('h1').text()).toBe('Spaceport')
