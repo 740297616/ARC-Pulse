@@ -34,7 +34,7 @@ const zh: Record<NameKind, Record<string, string>> = {
     'husk-graveyard': '机械坟场',
     'launch-tower-loot': '发射塔上的战利品',
     'locked-gate': '上锁的大门',
-    'lush-blooms': '繁花盛开',
+    'lush-blooms': '收获季节',
     matriarch: '族母',
     'night-raid': '夜间奇袭',
     'prospecting-probes': '四处窥探的探测器',
