@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { Expand, Minus, Plus, RotateCcw } from 'lucide-vue-next'
 import { usePulse } from '../composables/pulse'
+import { mapImage } from '../images'
 import PanelDialog from './PanelDialog.vue'
 import type { Name } from '../api/types'
 
@@ -50,7 +51,7 @@ function close() {
       @wheel.prevent="zoom(scale + (Math.sign($event.deltaY) * -0.5))"
       @keydown.left.prevent="pan(x + 48, y)" @keydown.right.prevent="pan(x - 48, y)"
       @keydown.up.prevent="pan(x, y + 48)" @keydown.down.prevent="pan(x, y - 48)">
-      <img :src="`/maps/${map.code}.svg`" :alt="label('map', map)" draggable="false" :style="{transform: `translate(${x}px, ${y}px) scale(${scale})`}" />
+      <img :src="mapImage(map.code)" :alt="label('map', map)" draggable="false" :style="{transform: `translate(${x}px, ${y}px) scale(${scale})`}" />
     </div>
     <div class="scene-tools">
       <span>{{ t('Original illustration · Drag or use arrow keys when zoomed', '原创场景插画 · 放大后可拖动或按方向键平移') }}</span>

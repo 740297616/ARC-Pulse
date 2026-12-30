@@ -6,7 +6,7 @@ import { usePulse } from '../composables/pulse'
 import { moveFocus } from '../focus'
 import { groupIntervals } from '../schedule'
 import { countdown } from '../time'
-import TierMark from './TierMark.vue'
+import EventIcon from './EventIcon.vue'
 
 const props = defineProps<{ items: Scheduled[]; compact: boolean }>()
 const p = usePulse()
@@ -24,7 +24,7 @@ const groups = computed(() => groupIntervals(props.items))
       </div>
       <div>
         <button v-for="item in group.events" :key="item.event_id" data-roam @click="p.openEvent(item)">
-          <TierMark :value="item.tier" />
+          <EventIcon :item="item" />
           <span class="list-name">{{ p.label('condition', item.condition) }}<small v-if="!compact">{{ p.label('map', item.map) }}</small></span>
           <span class="eyebrow muted">{{ p.tier(item.tier) }}</span><ChevronRight />
         </button>

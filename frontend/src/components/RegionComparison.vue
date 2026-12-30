@@ -7,6 +7,7 @@ import { usePulse } from '../composables/pulse'
 import { useResource } from '../composables/resource'
 import { matches, overlaps, start, end, trust } from '../schedule'
 import CollectionNotice from './CollectionNotice.vue'
+import EventIcon from './EventIcon.vue'
 
 const props = defineProps<{ from: number; to: number }>()
 const p = usePulse()
@@ -65,7 +66,7 @@ const common = computed(() => {
             <div class="differences">
               <RouterLink v-for="item in column.events" :key="item.event_id" :to="{ name: 'timeline', query: { ...p.query, region: column.code, event: item.event_id } }">
                 <span>{{ p.fmt.interval(start(item), end(item), p.now) }}</span>
-                <span>{{ p.label('map', item.map) }} · <b>{{ p.label('condition', item.condition) }}</b></span>
+                <span><EventIcon :item="item" /> {{ p.label('map', item.map) }} · <b>{{ p.label('condition', item.condition) }}</b></span>
               </RouterLink>
             </div>
           </section>
